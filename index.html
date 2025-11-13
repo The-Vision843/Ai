@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Generator Bot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    textarea, input, button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      font-size: 1em;
+    }
+    pre {
+      background: #272822;
+      color: #f8f8f2;
+      padding: 10px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+<h1>AI Code Generator Bot</h1>
+
+<textarea id="prompt" rows="4" placeholder="Describe the code you want..."></textarea>
+<input type="text" id="language" placeholder="Enter language (HTML/CSS/JS, Python, etc.)" value="HTML/CSS/JS">
+<button id="generate">Generate Code</button>
+
+<h2>Generated Code:</h2>
+<pre id="output"></pre>
+
+<script>
+async function generateCode() {
+    const prompt = document.getElementById('prompt').value;
+    const language = document.getElementById('language').value || "HTML/CSS/JS";
+    const output = document.getElementById('output');
+    output.textContent = "Generating...";
+
+    try {
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer YOUR_OPENAI_API_KEY" // Replace with your API key
+            },
+            body: JSON.stringify({
+                model: "gpt-5-mini",
+                messages: [
+                    {"role": "system", "content": "You are a coding-only AI. Provide only valid code, no explanations."},
+                    {"role": "user", "content": `User request: ${prompt}. Only provide ${language} code.`}
+                ],
+                temperature: 0,
+                max_tokens: 1000
+            })
+        });
+
+        const data = await response.json();
+        output.textContent = data.choices[0].message.content;
+    } catch (err) {
+        output.textContent = "Error generating code: " + err;
+    }
+}
+
+document.getElementById('generate').addEventListener('click', generateCode);
+</script>
+
+</body>
+</html>
